@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexaweb Commerce - Smart Online Store Platform</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060d1f',
+                            900: '#0a192f',
+                            800: '#112240',
+                            700: '#1d3557',
+                        },
+                        accent: {
+                            cyan: '#64ffda',
+                            blue: '#00d2ff',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Perbaikan Universal Selector & Base Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #112240 0%, #060d1f 55%, #040814 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(17, 34, 64, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(100, 255, 218, 0.5);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -15px rgba(100, 255, 218, 0.15);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(90deg, #64ffda 0%, #00d2ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060d1f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1d3557;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64ffda;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent-cyan selection:text-navy-950">
+
+    <!-- Dekorasi Cahaya Latar (Ambient Glow) -->
+    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-accent-cyan/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[10%] right-[-5%] w-[500px] h-[500px] bg-accent-blue/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
+
+    <!-- =========================================
+         NAVBAR MODERN
+         ========================================= -->
+    <nav class="sticky top-0 z-40 glass border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo Brand -->
+                <a href="#beranda" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-accent-cyan to-accent-blue flex items-center justify-center text-navy-950 font-extrabold text-lg shadow-lg shadow-accent-cyan/20 group-hover:scale-105 transition">
+                        N
+                    </div>
+                    <span class="font-bold text-lg sm:text-xl tracking-wide text-white">
+                        NEXAWEB <span class="text-accent-cyan">COMMERCE</span>
+                    </span>
+                </a>
+
+                <!-- Menu Desktop -->
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+                    <a href="#beranda" class="hover:text-accent-cyan transition">Beranda</a>
+                    <a href="#fitur" class="hover:text-accent-cyan transition">Fitur</a>
+                    <a href="#katalog" class="hover:text-accent-cyan transition">Katalog</a>
+                    <a href="#harga" class="hover:text-accent-cyan transition">Harga</a>
+                </div>
+
+                <!-- Tombol Aksi Navbar -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleCart()" aria-label="Buka Keranjang Belanja" class="relative p-2.5 rounded-xl glass hover:border-accent-cyan/60 text-slate-200 hover:text-accent-cyan transition">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="nav-cart-badge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-accent-cyan text-navy-950 text-[11px] font-extrabold flex items-center justify-center shadow">0</span>
+                    </button>
+                    <a href="https://wa.me/6285137721667?text=Halo%20Nexaweb%20Commerce,%20saya%20ingin%20konsultasi%20pembuatan%20toko%20online." target="_blank" class="inline-flex items-center gap-2 bg-accent-cyan hover:bg-accent-cyan/90 text-navy-950 font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-lg shadow-accent-cyan/20">
+                        <span class="hidden sm:inline">Konsultasi</span>
+                        <span class="sm:hidden">Order</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- =========================================
+         HERO SECTION & MOCKUP INTERAKTIF
+         ========================================= -->
+    <main class="flex-1 relative z-10">
+        <section id="beranda" class="pt-12 pb-16 sm:pt-20 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto text-center">
+            <!-- Badge Platform -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-accent-cyan/30 text-accent-cyan text-xs sm:text-sm font-medium mb-6">
+                <span class="w-2 h-2 rounded-full bg-accent-cyan animate-ping"></span>
+                Smart Online Store Platform for Modern Sellers
+            </div>
+
+            <!-- Judul Utama -->
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6">
+                Bangun Toko Online Pintar <br class="hidden sm:block">
+                <span class="text-gradient">NEXAWEB COMMERCE</span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed mb-10">
+                Solusi website e-commerce modern yang cepat, responsif, dan terintegrasi langsung dengan WhatsApp Checkout untuk meningkatkan konversi penjualan bisnis Anda.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="#katalog" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-accent-cyan to-accent-blue text-navy-950 font-bold px-8 py-4 rounded-2xl shadow-xl shadow-accent-cyan/20 hover:opacity-95 transition transform hover:-translate-y-0.5">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span>Jelajahi Katalog Produk</span>
+                </a>
+                <a href="https://wa.me/6285137721667?text=Halo%20Nexaweb%20Commerce,%20saya%20tertarik%20membuat%20website%20toko%20online." target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 glass hover:border-accent-cyan/60 text-white font-semibold px-8 py-4 rounded-2xl transition">
+                    <i data-lucide="message-circle" class="w-5 h-5 text-accent-cyan"></i>
+                    <span>Hubungi Kami</span>
+                </a>
+            </div>
+
+            <!-- ILUSTRASI MOCKUP DESKTOP & MOBILE DENGAN FOTO ASLI UNSPLASH -->
+            <div class="relative max-w-4xl mx-auto pt-4 pb-12 sm:pb-16">
+                <!-- Glow di belakang mockup -->
+                <div class="absolute inset-0 bg-gradient-to-r from-accent-cyan/20 to-accent-blue/20 blur-3xl -z-10 rounded-full"></div>
+
+                <!-- Mockup Laptop / Desktop Storefront -->
+                <div class="w-full sm:w-[88%] mx-auto rounded-2xl bg-navy-900 border border-slate-700/80 shadow-2xl overflow-hidden text-left">
+                    <!-- Browser Top Bar -->
+                    <div class="bg-navy-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="bg-navy-800/80 text-slate-400 text-xs px-4 py-1 rounded-lg border border-white/5 flex items-center gap-2">
+                            <i data-lucide="lock" class="w-3 h-3 text-accent-cyan"></i>
+                            <span>tokoanda.nexaweb.id</span>
+                        </div>
+                        <div class="w-12"></div>
+                    </div>
+
+                    <!-- Banner Foto Laptop E-Commerce + Overlay Dashboard -->
+                    <div class="relative h-72 sm:h-96 overflow-hidden bg-navy-950">
+                        <img 
+                            src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80" 
+                            alt="Tampilan Dashboard & Toko Online Nexaweb" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/1200x600/0a192f/64ffda?text=Nexaweb+Commerce+Dashboard';"
+                            class="w-full h-full object-cover object-center opacity-55 hover:scale-105 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-900/70 to-transparent"></div>
+
+                        <!-- Overlay Konten Dashboard di Atas Foto -->
+                        <div class="absolute inset-0 p-5 sm:p-8 flex flex-col justify-end">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <p class="text-xs text-accent-cyan font-semibold uppercase tracking-wider">Live Store & Analytics</p>
+                                    <h3 class="text-lg sm:text-2xl font-bold text-white">Tampilan Toko Modern & Responsif</h3>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30 backdrop-blur-md">
+                                    +148% Konversi WhatsApp
+                                </span>
+                            </div>
+
+                            <!-- Mini Stats Cards -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl glass">
+                                    <p class="text-[11px] text-slate-300">Total Pesanan</p>
+                                    <p class="text-base sm:text-xl font-bold text-white mt-0.5">1,284</p>
+                                    <span class="text-[10px] text-accent-cyan">↑ 24% minggu ini</span>
+                                </div>
+                                <div class="p-3 rounded-xl glass">
+                                    <p class="text-[11px] text-slate-300">Pendapatan</p>
+                                    <p class="text-base sm:text-xl font-bold text-accent-cyan mt-0.5">Rp 48,5 Jt</p>
+                                    <span class="text-[10px] text-emerald-400">Otomatis terhitung</span>
+                                </div>
+                                <div class="hidden sm:block p-3 rounded-xl glass">
+                                    <p class="text-[11px] text-slate-300">Status Stok</p>
+                                    <p class="text-base sm:text-xl font-bold text-white mt-0.5">98.5%</p>
+                                    <span class="text-[10px] text-sky-400">Tersinkronisasi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mockup Smartphone Mengambang dengan Foto Mobile Store -->
+                <div class="w-56 sm:w-64 rounded-[2rem] bg-navy-950 border-4 border-slate-700 shadow-2xl p-3 text-left mx-auto mt-6 sm:mt-0 sm:absolute sm:right-2 sm:-bottom-4 animate-float">
+                    <div class="w-16 h-1.5 bg-slate-700 rounded-full mx-auto mb-2.5"></div>
+                    <div class="bg-navy-800/95 rounded-2xl overflow-hidden border border-white/10">
+                        <div class="relative h-24 overflow-hidden">
+                            <img 
+                                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=500&q=80" 
+                                alt="Mobile Checkout Smartphone" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x200/112240/64ffda?text=Mobile+Store';"
+                                class="w-full h-full object-cover opacity-80"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-navy-900 to-transparent"></div>
+                            <span class="absolute bottom-2 left-3 text-[11px] font-bold text-white">Mobile Storefront</span>
+                        </div>
+                        <div class="p-3">
+                            <div class="space-y-1.5 mb-3">
+                                <div class="flex items-center justify-between text-[11px] bg-white/5 p-2 rounded-lg">
+                                    <span class="text-slate-200">Smartphone Pro</span>
+                                    <span class="text-accent-cyan font-semibold">1x</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] bg-white/5 p-2 rounded-lg">
+                                    <span class="text-slate-200">TWS Earbuds</span>
+                                    <span class="text-accent-cyan font-semibold">1x</span>
+                                </div>
+                            </div>
+                            <div class="w-full py-2 rounded-xl bg-[#25D366] text-white text-[11px] font-bold text-center flex items-center justify-center gap-1.5 shadow">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>Order via WhatsApp</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             FITUR UNGGULAN (4 FITUR UTAMA)
+             ========================================= -->
+        <section id="fitur" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-accent-cyan text-sm font-semibold uppercase tracking-widest">Keunggulan Platform</span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">Fitur Lengkap Siap Pakai</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Fitur 1 -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 flex items-start gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center text-accent-cyan shrink-0">
+                        <i data-lucide="search" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Product Catalog & Search Filter</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Tampilan katalog produk rapi dengan pencarian instan dan filter kategori agar pelanggan menemukan barang dalam hitungan detik.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fitur 2 -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 flex items-start gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-accent-blue/10 border border-accent-blue/30 flex items-center justify-center text-accent-blue shrink-0">
+                        <i data-lucide="shopping-cart" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Shopping Cart & Instant Checkout</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Keranjang belanja interaktif dengan kalkulasi otomatis jumlah barang dan total harga tanpa perlu memuat ulang halaman.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fitur 3 -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 flex items-start gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="message-square" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Payment & WhatsApp Order Integration</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Pesanan otomatis diformat rapi menjadi pesan WhatsApp siap kirim ke admin, memudahkan konfirmasi pembayaran dan pengiriman.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fitur 4 -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 flex items-start gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Order & Stock Dashboard</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Kelola daftar produk, pantau ketersediaan stok, dan atur harga jual dengan struktur sistem yang mudah dikembangkan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             KATALOG PRODUK INTERAKTIF (6 PRODUK FOTO ASLI)
+             ========================================= -->
+        <section id="katalog" class="py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-accent-cyan text-sm font-semibold uppercase tracking-widest">Etalase Toko Online</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">Katalog Produk Pilihan</h2>
+                </div>
+
+                <!-- Kolom Pencarian Real-Time -->
+                <div class="relative w-full md:w-80">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Cari nama produk..." 
+                        class="w-full pl-11 pr-4 py-3 rounded-xl bg-navy-800/80 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-accent-cyan transition"
+                    >
+                </div>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div id="category-filters" class="flex flex-wrap items-center gap-2.5 mb-8">
+                <button data-category="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-accent-cyan text-navy-950 transition">
+                    Semua Produk
+                </button>
+                <button data-category="gadget" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition">
+                    Gadget & Mobile
+                </button>
+                <button data-category="laptop" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition">
+                    Laptop & Komputer
+                </button>
+                <button data-category="wearable" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium glass text-slate-300 hover:text-white transition">
+                    Wearable & Audio
+                </button>
+            </div>
+
+            <!-- Grid Kartu Produk -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Produk dimuat otomatis melalui JavaScript -->
+            </div>
+
+            <!-- Empty State Jika Pencarian Tidak Ditemukan -->
+            <div id="empty-search" class="hidden text-center py-16 glass-card rounded-2xl">
+                <i data-lucide="package-search" class="w-12 h-12 text-slate-500 mx-auto mb-3"></i>
+                <h3 class="text-lg font-semibold text-white">Produk tidak ditemukan</h3>
+                <p class="text-sm text-slate-400 mt-1">Coba gunakan kata kunci pencarian atau kategori lainnya.</p>
+            </div>
+        </section>
+
+        <!-- =========================================
+             PAKET HARGA & KONTAK WHATSAPP
+             ========================================= -->
+        <section id="harga" class="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 border-2 border-accent-cyan/40 relative overflow-hidden">
+                <!-- Ribbon Promo -->
+                <div class="inline-block px-4 py-1 rounded-full bg-accent-cyan/15 text-accent-cyan text-xs font-bold uppercase tracking-wider mb-4">
+                    Penawaran Terbaik UMKM & Brand
+                </div>
+
+                <p class="text-slate-300 text-lg sm:text-xl font-medium">Packages start from</p>
+                <h2 class="text-4xl sm:text-6xl font-extrabold text-gradient my-3 tracking-tight">
+                    Rp 650.000
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto mb-8">
+                    Sudah termasuk desain responsif modern, katalog produk interaktif, keranjang belanja otomatis, dan integrasi langsung ke nomor WhatsApp bisnis Anda.
+                </p>
+
+                <!-- Checklist Paket -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto text-left text-sm text-slate-200 mb-10">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-accent-cyan shrink-0"></i>
+                        <span>Desain Mobile-First & Cepat</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-accent-cyan shrink-0"></i>
+                        <span>Integrasi Checkout WhatsApp</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-accent-cyan shrink-0"></i>
+                        <span>Fitur Pencarian & Filter Produk</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-accent-cyan shrink-0"></i>
+                        <span>Gratis Konsultasi & Setup Awal</span>
+                    </div>
+                </div>
+
+                <!-- Tombol Kontak Utama -->
+                <div id="kontak">
+                    <a href="https://wa.me/6285137721667?text=Halo%20Nexaweb%20Commerce,%20saya%20tertarik%20membuat%20website%20toko%20online." target="_blank" class="inline-flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold text-base sm:text-lg px-8 py-4 rounded-full shadow-xl shadow-[#25D366]/30 transition transform hover:scale-105">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                        <span>Hubungi Kami: 0851-3772-1667</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================
+         FOOTER
+         ========================================= -->
+    <footer class="border-t border-white/10 py-8 px-4 text-center text-slate-400 text-sm relative z-10">
+        <p>&copy; 2026 <span class="text-white font-semibold">NEXAWEB COMMERCE</span>. Smart Online Store Platform for Modern Sellers.</p>
+    </footer>
+
+    <!-- =========================================
+         FLOATING CART BUTTON
+         ========================================= -->
+    <button id="floating-cart-btn" onclick="toggleCart()" aria-label="Buka Keranjang Belanja" class="fixed bottom-6 right-6 z-40 w-16 h-16 rounded-full bg-gradient-to-tr from-accent-cyan to-accent-blue text-navy-950 shadow-2xl shadow-accent-cyan/40 flex items-center justify-center hover:scale-110 active:scale-95 transition-transform duration-200">
+        <i data-lucide="shopping-cart" class="w-7 h-7"></i>
+        <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center border-2 border-navy-950 shadow">
+            0
+        </span>
+    </button>
+
+    <!-- =========================================
+         TOAST NOTIFICATION
+         ========================================= -->
+    <div id="toast-container" class="fixed bottom-24 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================
+         MODAL KERANJANG BELANJA INTERAKTIF
+         ========================================= -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="bg-navy-900 border border-accent-cyan/30 rounded-3xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-navy-950/60">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-accent-cyan"></i>
+                    <h3 class="text-lg font-bold text-white">Keranjang Belanja</h3>
+                </div>
+                <button onclick="toggleCart()" aria-label="Tutup Keranjang" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Daftar Item Keranjang -->
+            <div id="cart-items" class="p-6 overflow-y-auto flex-1 space-y-4">
+                <!-- Item dimuat via JavaScript -->
+            </div>
+
+            <!-- Footer Modal & Checkout WA -->
+            <div class="p-6 border-t border-white/10 bg-navy-950/60 space-y-4">
+                <!-- Input Opsional Nama / Catatan -->
+                <div>
+                    <label for="buyer-note" class="block text-xs text-slate-400 mb-1.5">Nama / Catatan Pesanan (Opsional)</label>
+                    <input 
+                        type="text" 
+                        id="buyer-note" 
+                        placeholder="Contoh: Budi - Kirim ke Jakarta Selatan" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-navy-800 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accent-cyan"
+                    >
+                </div>
+
+                <!-- Total Harga -->
+                <div class="flex items-center justify-between text-base sm:text-lg font-bold pt-1">
+                    <span class="text-slate-300">Total Pembayaran</span>
+                    <span id="cart-total-price" class="text-accent-cyan text-xl">Rp 0</span>
+                </div>
+
+                <!-- Tombol Checkout WA -->
+                <button onclick="checkoutWA()" class="w-full py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-lg shadow-[#25D366]/25 transition">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>Checkout via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         JAVASCRIPT: DATA PRODUK FOTO ASLI, KERANJANG & WA
+         ========================================= -->
+    <script>
+        // 1. DATA 6 PRODUK DENGAN FOTO ASLI UNSPLASH
+        const products = [
+            {
+                id: 1,
+                name: "Smartphone Pro Max",
+                category: "gadget",
+                categoryLabel: "Gadget & Mobile",
+                price: 5000000,
+                img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=Smartphone+Pro+Max"
+            },
+            {
+                id: 2,
+                name: "Laptop Ultra Slim",
+                category: "laptop",
+                categoryLabel: "Laptop & Komputer",
+                price: 12000000,
+                img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=Laptop+Ultra+Slim"
+            },
+            {
+                id: 3,
+                name: "Smartwatch Series 5",
+                category: "wearable",
+                categoryLabel: "Wearable & Audio",
+                price: 2500000,
+                img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=Smartwatch+Series+5"
+            },
+            {
+                id: 4,
+                name: "TWS Earbuds",
+                category: "wearable",
+                categoryLabel: "Wearable & Audio",
+                price: 800000,
+                img: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=TWS+Earbuds"
+            },
+            {
+                id: 5,
+                name: "Tablet Pro 11 Inch",
+                category: "gadget",
+                categoryLabel: "Gadget & Mobile",
+                price: 7000000,
+                img: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=Tablet+Pro+11+Inch"
+            },
+            {
+                id: 6,
+                name: "Mechanical Keyboard RGB",
+                category: "laptop",
+                categoryLabel: "Laptop & Komputer",
+                price: 1200000,
+                img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80",
+                fallback: "https://placehold.co/600x400/112240/64ffda?text=Mechanical+Keyboard+RGB"
+            }
+        ];
+
+        let cart = [];
+        let activeCategory = 'all';
+        let searchQuery = '';
+
+        // Format Rupiah
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        // 2. RENDER KATALOG PRODUK
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-search');
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const matchCat = activeCategory === 'all' || p.category === activeCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl overflow-hidden flex flex-col justify-between group';
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-52 bg-navy-950 overflow-hidden">
+                            <img 
+                                src="${product.img}" 
+                                alt="${product.name}" 
+                                onerror="this.onerror=null;this.src='${product.fallback}';"
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                            >
+                            <div class="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-transparent to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-navy-950/80 backdrop-blur-md border border-accent-cyan/30 text-accent-cyan text-[11px] font-semibold">
+                                ${product.categoryLabel}
+                            </span>
+                        </div>
+                        <div class="p-5 pb-3">
+                            <h3 class="text-lg font-bold text-white group-hover:text-accent-cyan transition">${product.name}</h3>
+                            <p class="text-xl font-extrabold text-accent-cyan mt-1.5">${formatRupiah(product.price)}</p>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-2">
+                        <button onclick="addToCart(${product.id})" class="w-full py-3 px-4 rounded-xl border-2 border-accent-cyan text-accent-cyan hover:bg-accent-cyan hover:text-navy-950 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah ke Keranjang</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // 3. FILTER & PENCARIAN
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            renderProducts();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-accent-cyan', 'text-navy-950', 'font-semibold');
+                    b.classList.add('glass', 'text-slate-300', 'font-medium');
+                });
+                btn.classList.remove('glass', 'text-slate-300', 'font-medium');
+                btn.classList.add('bg-accent-cyan', 'text-navy-950', 'font-semibold');
+
+                activeCategory = btn.getAttribute('data-category');
+                renderProducts();
+            });
+        });
+
+        // 4. NOTIFIKASI TOAST
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass border border-accent-cyan/50 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        // 5. LOGIKA KERANJANG BELANJA
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(`"${product.name}" ditambahkan ke keranjang`);
+
+            const floatBtn = document.getElementById('floating-cart-btn');
+            floatBtn.classList.add('scale-125');
+            setTimeout(() => floatBtn.classList.remove('scale-125'), 200);
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const navBadge = document.getElementById('nav-cart-badge');
+            const itemsContainer = document.getElementById('cart-items');
+            const totalPriceEl = document.getElementById('cart-total-price');
+
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            itemsContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="text-center py-10">
+                        <i data-lucide="shopping-cart" class="w-12 h-12 text-slate-600 mx-auto mb-3"></i>
+                        <p class="text-slate-400 text-sm">Keranjang belanja Anda masih kosong.</p>
+                        <p class="text-slate-500 text-xs mt-1">Pilih produk di katalog untuk mulai memesan.</p>
+                    </div>
+                `;
+            } else {
+                cart.forEach(item => {
+                    const subtotal = item.price * item.qty;
+                    totalQty += item.qty;
+                    totalPrice += subtotal;
+
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-navy-800/70 border border-white/5';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='${item.fallback}';" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-navy-950">
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-white truncate">${item.name}</h4>
+                                <p class="text-xs text-accent-cyan font-semibold mt-0.5">${formatRupiah(subtotal)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center bg-navy-950 rounded-lg border border-white/10">
+                                <button onclick="changeQty(${item.id}, -1)" aria-label="Kurangi jumlah" class="w-7 h-7 flex items-center justify-center text-slate-300 hover:text-accent-cyan font-bold">-</button>
+                                <span class="px-2 text-xs font-bold text-white">${item.qty}</span>
+                                <button onclick="changeQty(${item.id}, 1)" aria-label="Tambah jumlah" class="w-7 h-7 flex items-center justify-center text-slate-300 hover:text-accent-cyan font-bold">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" aria-label="Hapus item" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                    itemsContainer.appendChild(row);
+                });
+            }
+
+            [badge, navBadge].forEach(el => {
+                if (!el) return;
+                el.textContent = totalQty;
+                if (totalQty > 0) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+
+            totalPriceEl.textContent = formatRupiah(totalPrice);
+            lucide.createIcons();
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Tutup modal saat klik area luar modal
+        document.getElementById('cart-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'cart-modal') {
+                toggleCart();
+            }
+        });
+
+        // 6. CHECKOUT OTOMATIS KE WHATSAPP
+        function checkoutWA() {
+            if (cart.length === 0) {
+                showToast("Keranjang masih kosong! Pilih produk terlebih dahulu.");
+                return;
+            }
+
+            const waNumber = "6285137721667";
+            const buyerNote = document.getElementById('buyer-note').value.trim();
+
+            let message = "Halo *Nexaweb Commerce*, saya ingin memesan produk berikut:\n\n";
+            let total = 0;
+
+            cart.forEach((item, idx) => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                message += `${idx + 1}. *${item.name}* (${item.qty}x) - ${formatRupiah(subtotal)}\n`;
+            });
+
+            message += `\n*Total Pesanan: ${formatRupiah(total)}*\n`;
+            if (buyerNote) {
+                message += `*Nama / Catatan:* ${buyerNote}\n`;
+            }
+            message += "\nMohon konfirmasi ketersediaan & informasi pembayaran. Terima kasih!";
+
+            const encoded = encodeURIComponent(message);
+            window.open(`https://wa.me/${waNumber}?text=${encoded}`, '_blank');
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
